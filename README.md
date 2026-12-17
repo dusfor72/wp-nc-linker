@@ -17,7 +17,7 @@ documents through a streaming proxy.
   as a neutral placeholder and listed on the dashboard; renamed or moved files keep working.
 - No files are written on the WordPress server, no external resources, no telemetry.
 
-Requirements: WordPress 6.6+, PHP 8.1+ (tested with WordPress 7.1 and PHP 8.4), Nextcloud with the
+Requirements: WordPress 6.6+, PHP 8.1+ (tested with WordPress 7.2 and PHP 8.4), Nextcloud with the
 **Photos** app enabled (tested with Nextcloud 34, Photos 7, Memories 10). The connection always uses
 HTTPS with certificate verification.
 

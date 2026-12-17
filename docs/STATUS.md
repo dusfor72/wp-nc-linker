@@ -20,7 +20,8 @@ As of 2026-12-17 (release 0.2.0). Binding rules: `docs/START.md`. Decisions D-1�
 | Release 0.1.0 | Version 0.1.0, tag `v0.1.0` (release workflow publishes the zip) | #12 |
 | Fixes after 0.1.0 | Missing-file report: path encoding test; OP-13 (proxy refuses "Hide download" originals), OP-14 (reason for missing files), OP-15 (`check` takes over changed file data) | #14 |
 | Release 0.1.1 | Version 0.1.1 (fixes after 0.1.0), tag `v0.1.1` set by the user (sessions cannot push tags) | #15 |
-| Release 0.2.0 | Security review for WordPress 7.1.5 (no findings); `reject_unsafe_urls` on again, internal Nextcloud only with filter `wpncl_allow_internal_nextcloud` (also checked before the cURL streaming proxy); version 0.2.0 | this branch |
+| Release 0.2.0 | Security review for WordPress 7.1.5 (no findings); `reject_unsafe_urls` on again, internal Nextcloud only with filter `wpncl_allow_internal_nextcloud` (also checked before the cURL streaming proxy); version 0.2.0 | #17 |
+| WordPress 7.2 | Dev/CI environment on WordPress 7.2.0; integration and E2E tests pass, README says "tested with WordPress 7.2" | this branch |
 
 Acceptance tests already covered by integration/E2E tests: 1, 1a, 2–12, 14.
 15 is covered by the CI job "Translations and plugin zip" (zip with built assets and `de_DE`, artifact
@@ -80,7 +81,7 @@ attachments only). No AJAX handlers of their own.
   tag them with the original name, then run `dev/bin/setup.sh`. Containers have no internet access,
   so PHPUnit cannot be installed there; full test runs happen in CI.
 - `dev/bin/setup.sh` starts and seeds everything (MariaDB, Nextcloud 34.0.4 with TLS via dev CA,
-  WordPress 7.1.3 / PHP 8.4); `dev/bin/test-integration.sh [--filter X]`, `dev/bin/test-e2e.sh`.
+  WordPress 7.2.0 / PHP 8.4); `dev/bin/test-integration.sh [--filter X]`, `dev/bin/test-e2e.sh`.
 - Composer: GitHub zipballs return 403 through the proxy; a local, git-ignored `composer.local.json`
   with a path repository for phpstan was used as a workaround.
 - If the Docker daemon is not running, start it detached (`setsid nohup dockerd … & disown`); background

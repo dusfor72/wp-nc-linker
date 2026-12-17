@@ -47,7 +47,7 @@ Stand: 24.10.2026.
 
 | Komponente | Version |
 |---|---|
-| WordPress | 7.1.3 (de_DE) |
+| WordPress | 7.2.0 (de_DE) |
 | PHP | 8.4-FPM (eigener Pool, `open_basedir`) |
 | Webserver / DB | Apache 2.4.68, MariaDB 11.8.6 |
 | Nextcloud | 34.0.4 |
@@ -182,7 +182,7 @@ Geprüft am Quellcode der Zweige `nextcloud/server@stable34` und `nextcloud/phot
 
 ## Nicht-funktionale Anforderungen
 
-- **Mindestversionen:** WordPress 6.6, PHP 8.1; getestet mit WordPress 7.1 und PHP 8.4.
+- **Mindestversionen:** WordPress 6.6, PHP 8.1; getestet mit WordPress 7.2 und PHP 8.4.
 - **Sicherheit**
   - Secrets nie in Ausgaben, Logs, Fehlermeldungen, REST-Antworten oder im HTML.
   - SSRF-Schutz: Ziel-Host ausschließlich aus der Konfiguration; Pfade aus Benutzereingaben normalisieren
@@ -211,7 +211,7 @@ Geprüft am Quellcode der Zweige `nextcloud/server@stable34` und `nextcloud/phot
 
 ## Testumgebung (Container in Claude Code)
 
-- `docker compose` im Repository (Ordner `dev/`): WordPress 7.1 + PHP 8.4 + MariaDB, Nextcloud 34 mit
+- `docker compose` im Repository (Ordner `dev/`): WordPress 7.2 + PHP 8.4 + MariaDB, Nextcloud 34 mit
   `photos` 7.0.0 und `memories` 10.2.0.
 - Seed-Skript: Admin-Konto, Verbindungskonto `linker` mit App-Passwort, ein Inhaltskonto mit Testbildern
   (inkl. großem Original), einem PDF, einem freigegebenen Ordner (mit Download-Recht), einem Ordner mit
