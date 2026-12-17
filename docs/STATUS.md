@@ -21,7 +21,7 @@ As of 2026-12-17 (release 0.2.0). Binding rules: `docs/START.md`. Decisions D-1�
 | Fixes after 0.1.0 | Missing-file report: path encoding test; OP-13 (proxy refuses "Hide download" originals), OP-14 (reason for missing files), OP-15 (`check` takes over changed file data) | #14 |
 | Release 0.1.1 | Version 0.1.1 (fixes after 0.1.0), tag `v0.1.1` set by the user (sessions cannot push tags) | #15 |
 | Release 0.2.0 | Security review for WordPress 7.1.5 (no findings); `reject_unsafe_urls` on again, internal Nextcloud only with filter `wpncl_allow_internal_nextcloud` (also checked before the cURL streaming proxy); version 0.2.0 | #17 |
-| WordPress 7.2 | Dev/CI environment on WordPress 7.2.0; integration and E2E tests pass, README says "tested with WordPress 7.2" | this branch |
+| WordPress 7.2 | Dev/CI environment on WordPress 7.2.0; integration and E2E tests pass, README says "tested with WordPress 7.2" | #18 |
 
 Acceptance tests already covered by integration/E2E tests: 1, 1a, 2–12, 14.
 15 is covered by the CI job "Translations and plugin zip" (zip with built assets and `de_DE`, artifact
@@ -40,14 +40,43 @@ zip). There is no assigned next task; candidates for the next session:
    - OP-15 (rest): version part in proxy URLs, so changed files are not served from browser caches.
    - OP-7: `Range` support in the proxy (large PDFs, resumable downloads; prerequisite for OP-1).
    - OP-3: update check for installations without wordpress.org.
-2. Decisions for the user: OP-2 (wordpress.org), OP-4 (repository visibility).
+2. Decisions for the user: OP-2 (wordpress.org), OP-4 (repository visibility), and the WP-CLI
+   version for the translation build (next section).
 3. Next release: raise the version (`wp-nc-linker.php` header + `WPNCL_VERSION`, `package.json`,
    `package-lock.json`, `tests/phpstan-bootstrap.php`), run `dev/bin/i18n.sh`, merge. The tag
    `v<version>` (or a GitHub release) is created by the user: sessions cannot push tags (HTTP 403).
    The release workflow checks tag = plugin version and attaches the zip.
-4. New or changed strings: run `dev/bin/i18n.sh` (WP-CLI needed; locally the wp-cli.phar from
-   `raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar` works through the proxy) and
+4. New or changed strings: run `dev/bin/i18n.sh` with **WP-CLI 2.12.0** (locally:
+   `github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar` works through the proxy;
+   the `raw.githubusercontent.com/.../wp-cli.phar` is now 3.0.1 and gives different output) and
    translate the new entries in `languages/wp-nc-linker-de_DE.po`; CI fails if the files are stale.
+5. Cleanup for the user: the old branches `claude/determined-ramanujan-suk3ol`,
+   `claude/kind-wright-90h5fw` and `fix/release-workflow` are fully merged (0 commits ahead of
+   `main`) and can be deleted in GitHub. Sessions cannot delete branches (HTTP 403, like tags).
+
+## WP-CLI version (test vs. production)
+
+The user's server runs WP-CLI 3.0.1 since 2026-12-17. WP-CLI is used in two separate places:
+
+| Where | Version | Purpose |
+|---|---|---|
+| `tools: wp-cli:2.12.0` in `ci.yml` and `release.yml` (pinned in #17) | 2.12.0 | Only builds the translation files (`dev/bin/i18n.sh`, release zip). Not shipped; WordPress reads PO/MO/JSON regardless of the WP-CLI version. |
+| `FROM wordpress:cli-3.0.1-php8.4` in `dev/wordpress/Dockerfile` (2.12 until #19) | 3.0.1 | Runs `wp nc-linker test/check/list` in the integration tests – matches production. |
+
+Why 2.12.0 was pinned in #17: setup-php started installing 3.0.1, and the translation check failed.
+Tested locally with 3.0.1 (2026-12-17):
+- `i18n make-json --no-purge` no longer exists (error `unknown --purge parameter`). Without the flag
+  the JS strings stay in the PO and the JSON content is identical.
+- The MO no longer contains the 14 strings that only the media tab uses (they come from the JSON,
+  so nothing is lost at runtime).
+- The POT/PO lose 4 `translators:` comments (strings inside `? :` in `ConnectionTest.php` lines
+  265/267/457/459), headers are reordered, references get line numbers.
+- Not stable: each run rewrites `PO-Revision-Date`, so the JSON (`translation-revision-date`) changes
+  every run and the CI diff check would always fail. Needs a fix in `i18n.sh` or the check first.
+
+Decision (user, 2026-12-17): the test environment uses `wordpress:cli-3.0.1-php8.4` (#19), so the
+plugin's commands are tested with the production version. The translation build stays on 2.12.0
+until the points above are solved (open; only then switch the workflows and `i18n.sh`).
 
 Lessons from the 0.1.1 bug report (for future diagnosis):
 - A file "missing although it exists" was a new upload with a new file ID; `list --status=missing`
@@ -83,7 +112,10 @@ attachments only). No AJAX handlers of their own.
 - `dev/bin/setup.sh` starts and seeds everything (MariaDB, Nextcloud 34.0.4 with TLS via dev CA,
   WordPress 7.2.0 / PHP 8.4); `dev/bin/test-integration.sh [--filter X]`, `dev/bin/test-e2e.sh`.
 - Composer: GitHub zipballs return 403 through the proxy; a local, git-ignored `composer.local.json`
-  with a path repository for phpstan was used as a workaround.
+  with a path repository for phpstan was used as a workaround. Alternative (2026-12-17): copy the
+  repo to the scratchpad, `composer remove --dev --no-update phpstan/phpstan szepeviktor/phpstan-wordpress`,
+  then `COMPOSER_ALLOW_SUPERUSER=1 composer update --prefer-source --minimal-changes` (phpunit and
+  phpcs then work; PHPStan runs in CI).
 - If the Docker daemon is not running, start it detached (`setsid nohup dockerd … & disown`); background
   tasks are killed after 2 h.
 - The merge tool needs the full 40-character head SHA.
