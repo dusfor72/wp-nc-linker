@@ -1,6 +1,6 @@
 # Development environment
 
-Docker Compose setup with WordPress 7.1.3 (PHP 8.4), MariaDB 11.8.6 and Nextcloud 34.0.4
+Docker Compose setup with WordPress 7.2.0 (PHP 8.4), MariaDB 11.8.6 and Nextcloud 34.0.4
 (Photos 7.0.0 bundled, Memories 10.2.0) over HTTPS with a generated development CA.
 
 Requirements on the host: Docker with Compose v2, `bash`, `openssl`, `curl`.

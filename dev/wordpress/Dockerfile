@@ -1,6 +1,6 @@
 FROM wordpress:cli-2.12-php8.4 AS cli
 
-FROM wordpress:7.1.3-php8.4-apache
+FROM wordpress:7.2.0-php8.4-apache
 
 COPY --from=cli /usr/local/bin/wp /usr/local/bin/wp
 COPY php.ini /usr/local/etc/php/conf.d/zz-wpncl.ini
