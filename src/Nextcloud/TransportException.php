@@ -21,6 +21,7 @@ final class TransportException extends \RuntimeException {
 	public const TLS     = 'tls';
 	public const TIMEOUT = 'timeout';
 	public const BLOCKED = 'blocked';
+	public const UNSAFE  = 'unsafe';
 	public const OTHER   = 'other';
 
 	/**

@@ -484,6 +484,7 @@ final class ConnectionTest {
 			TransportException::CONNECT => sprintf( __( 'No connection to the server: %s', 'wp-nc-linker' ), $e->getMessage() ),
 			/* translators: %s: technical error message */
 			TransportException::TIMEOUT => sprintf( __( 'The server did not answer in time: %s', 'wp-nc-linker' ), $e->getMessage() ),
+			TransportException::UNSAFE  => __( 'WordPress refuses the Nextcloud address because it points to an internal network (private or loopback IP) or uses a port other than 80, 443 or 8080. If Nextcloud is intentionally in the local network, allow it with the filter wpncl_allow_internal_nextcloud (see README).', 'wp-nc-linker' ),
 			TransportException::BLOCKED => __( 'WordPress blocks external requests (WP_HTTP_BLOCK_EXTERNAL). Add the Nextcloud host to WP_ACCESSIBLE_HOSTS in wp-config.php.', 'wp-nc-linker' ),
 			/* translators: %s: technical error message */
 			default                     => sprintf( __( 'Request failed: %s', 'wp-nc-linker' ), $e->getMessage() ),

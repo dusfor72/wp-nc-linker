@@ -42,6 +42,7 @@ final class ClientTest extends TestCase {
 	 */
 	private function client( mixed $result ): Client {
 		Functions\when( 'get_option' )->justReturn( false );
+		Functions\when( 'wp_http_validate_url' )->returnArg();
 		Functions\when( 'is_wp_error' )->alias( static fn ( $thing ): bool => $thing instanceof \WP_Error );
 		Functions\when( 'wp_remote_retrieve_response_code' )->alias( static fn ( array $r ) => $r['response']['code'] );
 		Functions\when( 'wp_remote_retrieve_headers' )->alias( static fn ( array $r ) => $r['headers'] );
@@ -101,6 +102,7 @@ final class ClientTest extends TestCase {
 		$this->assertTrue( $args['sslverify'] );
 		$this->assertSame( ABSPATH . WPINC . '/certificates/ca-bundle.crt', $args['sslcertificates'] );
 		$this->assertSame( array(), $args['cookies'] );
+		$this->assertTrue( $args['reject_unsafe_urls'] );
 		$this->assertSame( Client::MAX_LISTING_BYTES, $args['limit_response_size'] );
 		$this->assertSame( '1', $args['headers']['Depth'] );
 		$this->assertSame( 'Basic ' . base64_encode( 'linker:app-secret' ), $args['headers']['Authorization'] ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Expected Basic auth header.
@@ -176,6 +178,25 @@ final class ClientTest extends TestCase {
 
 		$this->assertFalse( has_filter( 'http_request_args', $enforce_args ) );
 		$this->assertFalse( has_filter( 'https_ssl_verify', $enforce_verify ) );
+	}
+
+	public function test_internal_addresses_only_with_filter(): void {
+		$client = $this->client( self::http_result( 200 ) );
+		Functions\when( 'wp_http_validate_url' )->justReturn( false );
+
+		try {
+			$client->status();
+			$this->fail( 'No exception' );
+		} catch ( TransportException $e ) {
+			$this->assertSame( TransportException::UNSAFE, $e->kind );
+			$this->assertNull( $this->last_request );
+		}
+
+		Filters\expectApplied( 'wpncl_allow_internal_nextcloud' )->andReturn( true );
+		$client->status();
+
+		$this->assertNotNull( $this->last_request );
+		$this->assertFalse( $this->last_request['args']['reject_unsafe_urls'] );
 	}
 
 	public function test_invalid_ca_bundle_filter_falls_back(): void {
