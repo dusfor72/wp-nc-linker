@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Regenerates the translation files from the sources: POT, de_DE PO (new strings stay untranslated),
-# MO and the JSON file of the media tab script. Needs WP-CLI (WP_CLI="php wp-cli.phar" or `wp`)
+# MO and the JSON file of the media tab script. Needs WP-CLI 2.12 (WP_CLI="php wp-cli.phar" or `wp`;
+# 3.x has no `make-json --no-purge` and writes different PO headers, so CI pins 2.12.0)
 # and a current build/ (npm run build), because the script strings are taken from build/media-tab.js.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
