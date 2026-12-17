@@ -64,6 +64,17 @@ and must be entered again (constants are not affected).
 
 Use the **connection test** on the settings page or `wp nc-linker test` after the setup.
 
+### Nextcloud in the local network
+
+Like WordPress itself, the plugin refuses Nextcloud addresses that point to an internal network
+(private, loopback or link-local IPs) or use a port other than 80, 443 or 8080; the connection test
+then reports this. If your Nextcloud is intentionally reachable only internally, allow it in a
+(mu-)plugin or the theme's `functions.php`:
+
+```php
+add_filter( 'wpncl_allow_internal_nextcloud', '__return_true' );
+```
+
 ### Permissions
 
 | Action | Default capability | Filter |
@@ -113,6 +124,7 @@ show the old version until their cache lifetime ends (*Browser cache lifetime*, 
 | `wpncl_check_recurrence` | filter | WP-Cron recurrence of the availability check (default `daily`). |
 | `wpncl_http_timeout` | filter | Timeout of requests to Nextcloud (default 15 s). |
 | `wpncl_ca_bundle` | filter | CA bundle for verifying the Nextcloud certificate. |
+| `wpncl_allow_internal_nextcloud` | filter | Allow a Nextcloud on an internal address or non-standard port (default `false`). |
 | `wpncl_file_unavailable` | action | A linked file was reported missing/forbidden by Nextcloud (attachment ID, HTTP status, reason). |
 | `wpncl_file_available` | action | A file marked missing was delivered again. |
 

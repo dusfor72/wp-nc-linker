@@ -482,12 +482,12 @@ msgstr "Keine Verbindung zum Server: %s"
 msgid "The server did not answer in time: %s"
 msgstr "Der Server hat nicht rechtzeitig geantwortet: %s"
 
-#: src/Diagnostics/ConnectionTest.php:487
+#: src/Diagnostics/ConnectionTest.php:488
 msgid "WordPress blocks external requests (WP_HTTP_BLOCK_EXTERNAL). Add the Nextcloud host to WP_ACCESSIBLE_HOSTS in wp-config.php."
 msgstr "WordPress blockiert externe Anfragen (WP_HTTP_BLOCK_EXTERNAL). Trage den Nextcloud-Host in wp-config.php bei WP_ACCESSIBLE_HOSTS ein."
 
 #. translators: %s: technical error message
-#: src/Diagnostics/ConnectionTest.php:489
+#: src/Diagnostics/ConnectionTest.php:490
 #, php-format
 msgid "Request failed: %s"
 msgstr "Anfrage fehlgeschlagen: %s"
@@ -619,3 +619,7 @@ msgstr "Auswahl aufheben"
 #: build/media-tab.js:4
 msgid "Nextcloud"
 msgstr "Nextcloud"
+
+#: src/Diagnostics/ConnectionTest.php:487
+msgid "WordPress refuses the Nextcloud address because it points to an internal network (private or loopback IP) or uses a port other than 80, 443 or 8080. If Nextcloud is intentionally in the local network, allow it with the filter wpncl_allow_internal_nextcloud (see README)."
+msgstr "WordPress lehnt die Nextcloud-Adresse ab, weil sie in ein internes Netz zeigt (private oder Loopback-IP) oder einen anderen Port als 80, 443 oder 8080 nutzt. Wenn Nextcloud absichtlich im lokalen Netz liegt, erlaube das mit dem Filter wpncl_allow_internal_nextcloud (siehe README)."

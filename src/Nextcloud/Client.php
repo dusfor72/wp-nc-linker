@@ -146,6 +146,7 @@ class Client {
 		$base     = $this->settings->url() ?? throw new NotConfiguredException( 'URL not configured.' );
 		$password = $this->settings->app_password() ?? throw new NotConfiguredException( 'App password not configured.' );
 		$url      = $base . $path;
+		self::guard_url( $url );
 
 		if ( ( new \WP_Http() )->block_request( $url ) ) {
 			throw new TransportException( TransportException::BLOCKED, 'User has blocked requests through HTTP.' );
@@ -289,6 +290,33 @@ class Client {
 	}
 
 	/**
+	 * Whether Nextcloud may be on an internal address (private or loopback IP, non-standard port).
+	 */
+	public static function allow_internal(): bool {
+		/**
+		 * Filters whether the Nextcloud URL may point to an internal address.
+		 *
+		 * By default the WordPress check for unsafe URLs applies (no private, loopback or link-local
+		 * addresses, only ports 80, 443 and 8080). Return true for a Nextcloud in the local network.
+		 *
+		 * @param bool $allow Default false.
+		 */
+		return true === apply_filters( 'wpncl_allow_internal_nextcloud', false );
+	}
+
+	/**
+	 * Refuses URLs that WordPress considers unsafe, unless internal addresses are allowed.
+	 *
+	 * @param string $url Request URL.
+	 * @throws TransportException If the URL is refused.
+	 */
+	private static function guard_url( string $url ): void {
+		if ( ! self::allow_internal() && false === wp_http_validate_url( $url ) ) {
+			throw new TransportException( TransportException::UNSAFE, 'URL refused: internal address or port not allowed.' );
+		}
+	}
+
+	/**
 	 * Request timeout in seconds.
 	 */
 	public static function timeout(): int {
@@ -317,6 +345,7 @@ class Client {
 	private function send( string $method, string $path, array $headers, ?string $body, bool $auth, int $max_bytes ): Response {
 		$base = $this->settings->url() ?? throw new NotConfiguredException( 'URL not configured.' );
 		$url  = $base . $path;
+		self::guard_url( $url );
 
 		if ( $auth ) {
 			$password                 = $this->settings->app_password() ?? throw new NotConfiguredException( 'App password not configured.' );
@@ -335,17 +364,19 @@ class Client {
 			'sslverify'           => true,
 			'sslcertificates'     => $ca_bundle,
 			'limit_response_size' => $max_bytes,
-			'reject_unsafe_urls'  => false,
+			'reject_unsafe_urls'  => ! self::allow_internal(),
 		);
 		if ( null !== $body ) {
 			$args['body'] = $body;
 		}
 
-		$enforce_args   = static function ( $parsed_args, $request_url ) use ( $url, $ca_bundle ) {
+		$reject_unsafe  = $args['reject_unsafe_urls'];
+		$enforce_args   = static function ( $parsed_args, $request_url ) use ( $url, $ca_bundle, $reject_unsafe ) {
 			if ( $request_url === $url && is_array( $parsed_args ) ) {
-				$parsed_args['sslverify']       = true;
-				$parsed_args['sslcertificates'] = $ca_bundle;
-				$parsed_args['redirection']     = 0;
+				$parsed_args['reject_unsafe_urls'] = $reject_unsafe;
+				$parsed_args['sslverify']          = true;
+				$parsed_args['sslcertificates']    = $ca_bundle;
+				$parsed_args['redirection']        = 0;
 			}
 			return $parsed_args;
 		};

@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-02T17:35:45+00:00\n"
+"POT-Creation-Date: 2026-12-17T15:36:07+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: wp-nc-linker\n"
@@ -483,11 +483,15 @@ msgid "The server did not answer in time: %s"
 msgstr ""
 
 #: src/Diagnostics/ConnectionTest.php:487
+msgid "WordPress refuses the Nextcloud address because it points to an internal network (private or loopback IP) or uses a port other than 80, 443 or 8080. If Nextcloud is intentionally in the local network, allow it with the filter wpncl_allow_internal_nextcloud (see README)."
+msgstr ""
+
+#: src/Diagnostics/ConnectionTest.php:488
 msgid "WordPress blocks external requests (WP_HTTP_BLOCK_EXTERNAL). Add the Nextcloud host to WP_ACCESSIBLE_HOSTS in wp-config.php."
 msgstr ""
 
 #. translators: %s: technical error message
-#: src/Diagnostics/ConnectionTest.php:489
+#: src/Diagnostics/ConnectionTest.php:490
 #, php-format
 msgid "Request failed: %s"
 msgstr ""
