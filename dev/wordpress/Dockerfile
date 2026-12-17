@@ -1,4 +1,4 @@
-FROM wordpress:cli-2.12-php8.4 AS cli
+FROM wordpress:cli-3.0.1-php8.4 AS cli
 
 FROM wordpress:7.2.0-php8.4-apache
 

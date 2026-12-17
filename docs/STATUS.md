@@ -41,7 +41,7 @@ zip). There is no assigned next task; candidates for the next session:
    - OP-7: `Range` support in the proxy (large PDFs, resumable downloads; prerequisite for OP-1).
    - OP-3: update check for installations without wordpress.org.
 2. Decisions for the user: OP-2 (wordpress.org), OP-4 (repository visibility), and the WP-CLI
-   version (next section).
+   version for the translation build (next section).
 3. Next release: raise the version (`wp-nc-linker.php` header + `WPNCL_VERSION`, `package.json`,
    `package-lock.json`, `tests/phpstan-bootstrap.php`), run `dev/bin/i18n.sh`, merge. The tag
    `v<version>` (or a GitHub release) is created by the user: sessions cannot push tags (HTTP 403).
@@ -54,14 +54,14 @@ zip). There is no assigned next task; candidates for the next session:
    `claude/kind-wright-90h5fw` and `fix/release-workflow` are fully merged (0 commits ahead of
    `main`) and can be deleted in GitHub. Sessions cannot delete branches (HTTP 403, like tags).
 
-## Open: WP-CLI version (test vs. production)
+## WP-CLI version (test vs. production)
 
 The user's server runs WP-CLI 3.0.1 since 2026-12-17. WP-CLI is used in two separate places:
 
 | Where | Version | Purpose |
 |---|---|---|
 | `tools: wp-cli:2.12.0` in `ci.yml` and `release.yml` (pinned in #17) | 2.12.0 | Only builds the translation files (`dev/bin/i18n.sh`, release zip). Not shipped; WordPress reads PO/MO/JSON regardless of the WP-CLI version. |
-| `FROM wordpress:cli-2.12-php8.4` in `dev/wordpress/Dockerfile` (since #1) | 2.12 | Runs `wp nc-linker test/check/list` in the integration tests – this is what should match production. |
+| `FROM wordpress:cli-3.0.1-php8.4` in `dev/wordpress/Dockerfile` (2.12 until #19) | 3.0.1 | Runs `wp nc-linker test/check/list` in the integration tests – matches production. |
 
 Why 2.12.0 was pinned in #17: setup-php started installing 3.0.1, and the translation check failed.
 Tested locally with 3.0.1 (2026-12-17):
@@ -74,9 +74,9 @@ Tested locally with 3.0.1 (2026-12-17):
 - Not stable: each run rewrites `PO-Revision-Date`, so the JSON (`translation-revision-date`) changes
   every run and the CI diff check would always fail. Needs a fix in `i18n.sh` or the check first.
 
-Recommendation: switch the test environment's CLI image to `wordpress:cli-3.0.1-php8.4` (exists on
-Docker Hub) so the plugin's commands are tested with the production version; keep 2.12.0 for the
-translation build until the points above are solved. Not done yet – waiting for the user's decision.
+Decision (user, 2026-12-17): the test environment uses `wordpress:cli-3.0.1-php8.4` (#19), so the
+plugin's commands are tested with the production version. The translation build stays on 2.12.0
+until the points above are solved (open; only then switch the workflows and `i18n.sh`).
 
 Lessons from the 0.1.1 bug report (for future diagnosis):
 - A file "missing although it exists" was a new upload with a new file ID; `list --status=missing`
